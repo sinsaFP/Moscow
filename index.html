@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Карта доступных мест в Москве — Навигатор до 1 000 ₽ (14–17 лет)</title>
+  <!-- Подключение Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Шрифт Inter и JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brandPurple: '#6D28D9',
+            brandCoral: '#FF5A36',
+            brandDark: '#111827',
+            brandTeal: '#0D9488',
+          },
+          boxShadow: {
+            brutal: '5px 5px 0px 0px #111827',
+            brutalSm: '3px 3px 0px 0px #111827',
+            brutalPurple: '6px 6px 0px 0px #6D28D9',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #FFFFFF;
+      color: #111827;
+      overflow-x: hidden;
+    }
+    /* Плавный переход при фильтрации карточек */
+    .place-card {
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .place-card:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 7px 7px 0px 0px #111827;
+    }
+    .btn-brutal {
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+    }
+    .btn-brutal:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px 0px #111827;
+    }
+    /* Пульсация выбранного маркера на радиальной схеме */
+    @keyframes pulseRing {
+      0% { transform: scale(1); opacity: 0.85; }
+      70% { transform: scale(1.8); opacity: 0; }
+      100% { transform: scale(1.8); opacity: 0; }
+    }
+    .marker-pulse {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pulseRing 2s infinite;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-[#FF5A36] selection:text-white">
+
+  <!-- ==================== ШАПКА-ГЕРОЙ (HERO) ==================== -->
+  <header class="relative bg-[#6D28D9] text-white overflow-hidden">
+    <!-- Декоративная сетка на фоне -->
+    <div class="absolute inset-0 opacity-10 pointer-events-none"
+         style="background-image: radial-gradient(#FFFFFF 1.5px, transparent 1.5px); background-size: 24px 24px;">
+    </div>
+
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-20 sm:pt-14 sm:pb-28">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-10">
+        <!-- Левая колонка: Бейдж, заголовок и описание -->
+        <div class="max-w-3xl">
+          <div class="inline-flex flex-wrap items-center gap-2 bg-[#FF5A36] text-white font-extrabold text-xs sm:text-sm uppercase tracking-wider px-4 py-2 rounded-xl border-2 border-[#111827] shadow-brutalSm mb-6">
+            <span>Бюджет до 1 000 ₽</span>
+            <span>•</span>
+            <span>14–17 лет</span>
+            <span>•</span>
+            <span>Зима и Лето</span>
+          </div>
+
+          <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.06] mb-5">
+            Карта доступных мест в&nbsp;<span class="inline-block bg-white text-[#111827] px-3 py-0.5 rounded-2xl border-2 border-[#111827] shadow-brutalSm mt-1 sm:mt-0">Москве</span>
+          </h1>
+
+          <p class="text-base sm:text-xl text-purple-100 font-medium leading-relaxed max-w-2xl">
+            Интерактивный путеводитель по 16 проверенным точкам отдыха в Центре, на Юге, Юго-Западе и Юго-Востоке столицы: катки, тюбинг и лыжня зимой, цветущие парки, скейт-споты и набережные летом.
+          </p>
+        </div>
+
+        <!-- Правая колонка: Коралловая звезда-бейдж + карточки статистики -->
+        <div class="relative flex-shrink-0">
+          <!-- Декоративная 12-лучевая звезда -->
+          <div class="hidden sm:flex items-center justify-center w-28 h-28 bg-[#FF5A36] border-2 border-[#111827] shadow-brutalSm rounded-full -rotate-6 mb-4 ml-auto">
+            <div class="text-center leading-tight">
+              <div class="font-mono text-xl font-black text-white">≤ 1000₽</div>
+              <div class="text-[11px] font-extrabold uppercase tracking-wide text-[#111827]">Чек-лист</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 sm:gap-4 w-full sm:w-[340px]">
+            <div class="bg-white text-[#111827] p-4 rounded-2xl border-2 border-[#111827] shadow-brutalSm">
+              <div class="font-mono text-2xl sm:text-3xl font-black text-[#6D28D9]">16</div>
+              <div class="text-xs sm:text-sm font-bold text-gray-700 mt-0.5">всесезонных локаций</div>
+            </div>
+            <div class="bg-white text-[#111827] p-4 rounded-2xl border-2 border-[#111827] shadow-brutalSm">
+              <div class="font-mono text-2xl sm:text-3xl font-black text-[#FF5A36]">4</div>
+              <div class="text-xs sm:text-sm font-bold text-gray-700 mt-0.5">округа Москвы</div>
+            </div>
+            <div class="bg-white text-[#111827] p-4 rounded-2xl border-2 border-[#111827] shadow-brutalSm">
+              <div class="font-mono text-2xl sm:text-3xl font-black text-[#0D9488]">13</div>
+              <div class="text-xs sm:text-sm font-bold text-gray-700 mt-0.5">бесплатных мест летом</div>
+            </div>
+            <div class="bg-white text-[#111827] p-4 rounded-2xl border-2 border-[#111827] shadow-brutalSm">
+              <div class="font-mono text-2xl sm:text-3xl font-black text-[#111827]">0,4 км</div>
+              <div class="text-xs sm:text-sm font-bold text-gray-700 mt-0.5">от Кремля (старт)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Декоративная фиолетово-белая волна внизу Hero -->
+    <div class="w-full overflow-hidden leading-none">
+      <svg viewBox="0 0 1440 90" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-10 sm:h-16 preserve-3d" preserveAspectRatio="none">
+        <path d="M0 32C240 95 480 -15 720 35C960 85 1200 10 1440 42V90H0V32Z" fill="#FFFFFF" />
+      </svg>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-12">
+
+    <!-- ==================== ИНТЕРАКТИВНАЯ ПАНЕЛЬ ФИЛЬТРОВ ==================== -->
+    <section aria-label="Фильтры и поиск" class="bg-white border-2 border-[#111827] rounded-3xl p-5 sm:p-7 shadow-brutal">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b-2 border-gray-100">
+        <div>
+          <span class="inline-block text-xs font-extrabold uppercase tracking-wider text-[#6D28D9] mb-1">Навигатор по маршрутам</span>
+          <h2 class="text-2xl sm:text-3xl font-black text-[#111827]">Подбери место под настроение и бюджет</h2>
+        </div>
+        <div class="flex items-center gap-3">
+          <span id="resultsCount" class="font-mono text-sm font-bold bg-[#111827] text-white px-3.5 py-2 rounded-xl">
+            Показано: 16 из 16
+          </span>
+          <button id="resetBtn" type="button"
+                  class="btn-brutal text-sm font-bold px-3.5 py-2 rounded-xl border-2 border-[#111827] bg-gray-100 hover:bg-[#FF5A36] hover:text-white">
+            Сбросить
+          </button>
+        </div>
+      </div>
+
+      <!-- Ряд 1: Переключатель сезона -->
+      <div class="mt-5">
+        <label class="block text-xs font-extrabold uppercase tracking-wider text-gray-500 mb-2.5">1. Сезон активности</label>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="seasonFilterGroup">
+          <button type="button" data-season="all"
+                  class="season-btn btn-brutal flex items-center justify-center gap-2 px-4 py-3 rounded-2xl border-2 border-[#111827] font-extrabold text-sm sm:text-base bg-[#111827] text-white shadow-brutalSm">
+            <span>🗓️ Все сезоны</span>
+          </button>
+          <button type="button" data-season="winter"
+                  class="season-btn btn-brutal flex items-center justify-center gap-2 px-4 py-3 rounded-2xl border-2 border-[#111827] font-extrabold text-sm sm:text-base bg-white text-[#111827] hover:bg-purple-50">
+            <span>❄️ Зима (катки, тюбинг, лыжи)</span>
+          </button>
+          <button type="button" data-season="summer"
+                  class="season-btn btn-brutal flex items-center justify-center gap-2 px-4 py-3 rounded-2xl border-2 border-[#111827] font-extrabold text-sm sm:text-base bg-white text-[#111827] hover:bg-teal-50">
+            <span>☀️ Лето (цветущие парки, скейт, вело)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Ряд 2: Округа Москвы -->
+      <div class="mt-5">
+        <label class="block text-xs font-extrabold uppercase tracking-wider text-gray-500 mb-2.5">2. Административный округ Москвы</label>
+        <div class="flex flex-wrap gap-2.5" id="districtFilterGroup">
+          <button type="button" data-district="all"
+                  class="district-btn btn-brutal px-4 py-2 rounded-xl border-2 border-[#111827] font-bold text-sm bg-[#6D28D9] text-white shadow-brutalSm">
+            Все округа
+          </button>
+          <button type="button" data-district="ЦАО"
+                  class="district-btn btn-brutal px-4 py-2 rounded-xl border-2 border-[#111827] font-bold text-sm bg-white text-[#111827] hover:bg-purple-50">
+            ЦАО (Центр)
+          </button>
+          <button type="button" data-district="ЮАО"
+                  class="district-btn btn-brutal px-4 py-2 rounded-xl border-2 border-[#111827] font-bold text-sm bg-white text-[#111827] hover:bg-orange-50">
+            ЮАО (Юг)
+          </button>
+          <button type="button" data-district="ЮЗАО"
+                  class="district-btn btn-brutal px-4 py-2 rounded-xl border-2 border-[#111827] font-bold text-sm bg-white text-[#111827] hover:bg-teal-50">
+            ЮЗАО (Юго-Запад)
+          </button>
+          <button type="button" data-district="ЮВАО"
+                  class="district-btn btn-brutal px-4 py-2 rounded-xl border-2 border-[#111827] font-bold text-sm bg-white text-[#111827] hover:bg-gray-100">
+            ЮВАО (Юго-Восток)
+          </button>
+        </div>
+      </div>
+
+      <!-- Ряд 3: Цена, Сортировка и Поиск -->
+      <div class="mt-5 grid grid-cols-1 md:grid-cols-12 gap-4">
+        <!-- Фильтр по цене -->
+        <div class="md:col-span-4">
+          <label for="priceFilter" class="block text-xs font-extrabold uppercase tracking-wider text-gray-500 mb-2">3. Бюджет посещения</label>
+          <select id="priceFilter"
+                  class="w-full px-4 py-3 rounded-2xl border-2 border-[#111827] bg-white font-bold text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#6D28D9]">
+            <option value="all">До 1 000 ₽ (все локации)</option>
+            <option value="free">Бесплатно (0 ₽)</option>
+            <option value="under500">До 500 ₽</option>
+          </select>
+        </div>
+
+        <!-- Сортировка -->
+        <div class="md:col-span-4">
+          <label for="sortSelect" class="block text-xs font-extrabold uppercase tracking-wider text-gray-500 mb-2">4. Сортировка списка</label>
+          <select id="sortSelect"
+                  class="w-full px-4 py-3 rounded-2xl border-2 border-[#111827] bg-white font-bold text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#6D28D9]">
+            <option value="default">По умолчанию (по округам)</option>
+            <option value="distance">Ближе к Кремлю (по расстоянию)</option>
+            <option value="freeFirst">Сначала бесплатные (0 ₽)</option>
+          </select>
+        </div>
+
+        <!-- Поиск -->
+        <div class="md:col-span-4">
+          <label for="searchInput" class="block text-xs font-extrabold uppercase tracking-wider text-gray-500 mb-2">5. Поиск места или активности</label>
+          <div class="relative">
+            <input id="searchInput" type="text" placeholder="Например: каток, скейт, розарий, лыжи..."
+                   class="w-full pl-10 pr-4 py-3 rounded-2xl border-2 border-[#111827] bg-white font-medium text-sm text-[#111827] placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#6D28D9]" />
+            <svg class="w-4 h-4 text-gray-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Быстрые теги поиска -->
+      <div class="mt-4 flex flex-wrap items-center gap-2">
+        <span class="text-xs font-bold text-gray-500">Быстрый поиск:</span>
+        <button type="button" class="quick-tag text-xs font-bold px-3 py-1 rounded-lg bg-purple-100 text-[#6D28D9] hover:bg-[#6D28D9] hover:text-white transition" data-tag="каток">#каток</button>
+        <button type="button" class="quick-tag text-xs font-bold px-3 py-1 rounded-lg bg-teal-100 text-[#0D9488] hover:bg-[#0D9488] hover:text-white transition" data-tag="скейт">#скейт-парк</button>
+        <button type="button" class="quick-tag text-xs font-bold px-3 py-1 rounded-lg bg-orange-100 text-[#FF5A36] hover:bg-[#FF5A36] hover:text-white transition" data-tag="тюбинг">#тюбинг</button>
+        <button type="button" class="quick-tag text-xs font-bold px-3 py-1 rounded-lg bg-purple-100 text-[#6D28D9] hover:bg-[#6D28D9] hover:text-white transition" data-tag="лыж">#лыжня</button>
+        <button type="button" class="quick-tag text-xs font-bold px-3 py-1 rounded-lg bg-teal-100 text-[#0D9488] hover:bg-[#0D9488] hover:text-white transition" data-tag="цвет">#цветущие_парки</button>
+        <button type="button" class="quick-tag text-xs font-bold px-3 py-1 rounded-lg bg-orange-100 text-[#FF5A36] hover:bg-[#FF5A36] hover:text-white transition" data-tag="лод">#лодки</button>
+      </div>
+    </section>
+
+    <!-- ==================== ИНТЕРАКТИВНАЯ СХЕМА УДАЛЁННОСТИ ОТ КРЕМЛЯ ==================== -->
+    <section aria-label="Схема расположения относительно Кремля" class="bg-white border-2 border-[#111827] rounded-3xl p-5 sm:p-7 shadow-brutalPurple">
+      <div class="flex flex-col lg:flex-row gap-8 items-center">
+        <!-- Левая часть: SVG-радар от Кремля -->
+        <div class="w-full lg:w-7/12">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <span class="inline-block text-xs font-extrabold uppercase tracking-wider text-[#FF5A36]">Геометрия маршрутов</span>
+              <h2 class="text-xl sm:text-2xl font-black text-[#111827]">Радиальная схема от Московского Кремля (0 км)</h2>
+            </div>
+            <span class="text-xs font-bold text-gray-500">Нажмите на точку на схеме</span>
+          </div>
+
+          <div class="relative bg-[#F9FAFB] border-2 border-[#111827] rounded-2xl p-2 sm:p-4 overflow-hidden">
+            <svg id="radarMap" viewBox="0 0 600 440" class="w-full h-auto max-h-[410px] select-none" role="img" aria-label="Схема 16 мест относительно Кремля">
+              <!-- Сектора округов (тонкая заливка) -->
+              <!-- Центр / Кремль (250, 120) -->
+              <!-- Оси направлений -->
+              <line x1="250" y1="20" x2="250" y2="420" stroke="#E5E7EB" stroke-width="1.5" stroke-dasharray="5 5" />
+              <line x1="30" y1="120" x2="570" y2="120" stroke="#E5E7EB" stroke-width="1.5" stroke-dasharray="5 5" />
+
+              <!-- Концентрические круги расстояний (масштаб: 1 км = 16 px) -->
+              <!-- 5 км = 80 px -->
+              <circle cx="250" cy="120" r="80" fill="none" stroke="#6D28D9" stroke-opacity="0.35" stroke-width="1.5" stroke-dasharray="6 4" />
+              <text x="256" y="46" fill="#6D28D9" font-size="11" font-weight="800" font-family="JetBrains Mono, monospace">5 км (ЦАО)</text>
+
+              <!-- 10 км = 160 px -->
+              <circle cx="250" cy="120" r="160" fill="none" stroke="#0D9488" stroke-opacity="0.35" stroke-width="1.5" stroke-dasharray="6 4" />
+              <text x="415" y="114" fill="#0D9488" font-size="11" font-weight="800" font-family="JetBrains Mono, monospace">10 км</text>
+
+              <!-- 15 км = 240 px -->
+              <circle cx="250" cy="120" r="240" fill="none" stroke="#FF5A36" stroke-opacity="0.4" stroke-width="1.5" stroke-dasharray="6 4" />
+              <text x="495" y="114" fill="#FF5A36" font-size="11" font-weight="800" font-family="JetBrains Mono, monospace">15 км</text>
+
+              <!-- Подписи направлений -->
+              <rect x="44" y="295" width="94" height="24" rx="6" fill="#0D9488" />
+              <text x="91" y="311" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="800">ЮЗАО (Юго-Запад)</text>
+
+              <rect x="212" y="392" width="76" height="24" rx="6" fill="#FF5A36" />
+              <text x="250" y="408" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="800">ЮАО (Юг)</text>
+
+              <rect x="432" y="295" width="110" height="24" rx="6" fill="#111827" />
+              <text x="487" y="311" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="800">ЮВАО (Юго-Восток)</text>
+
+              <!-- Слой для динамических маркеров 16 локаций -->
+              <g id="radarMarkersLayer"></g>
+
+              <!-- Центральная точка: Московский Кремль -->
+              <g transform="translate(250, 120)">
+                <polygon points="0,-13 4,-4 13,-4 6,2 8,11 0,6 -8,11 -6,2 -13,-4 -4,-4" fill="#FF5A36" stroke="#111827" stroke-width="1.8" />
+                <rect x="-34" y="-31" width="68" height="16" rx="4" fill="#111827" />
+                <text x="0" y="-20" text-anchor="middle" fill="#FFFFFF" font-size="9.5" font-weight="800">КРЕМЛЬ • 0 км</text>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Легенда округов -->
+          <div class="mt-3 flex flex-wrap items-center gap-4 text-xs font-bold">
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-[#6D28D9] border border-[#111827]"></span>ЦАО (0,4–3,9 км)</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-[#FF5A36] border border-[#111827]"></span>ЮАО (5,4–16,5 км)</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-[#0D9488] border border-[#111827]"></span>ЮЗАО (6,2–16,9 км)</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-[#111827] border border-[#111827]"></span>ЮВАО (4,8–14,7 км)</span>
+          </div>
+        </div>
+
+        <!-- Правая часть: Карточка выбранной на схеме точки -->
+        <div class="w-full lg:w-5/12">
+          <div id="radarPreviewCard" class="bg-[#F8F7FF] border-2 border-[#111827] rounded-2xl p-5 sm:p-6 shadow-brutalSm">
+            <!-- Заполняется через JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== СЕТКА КАРТОЧЕК ЛОКАЦИЙ ==================== -->
+    <section aria-label="Каталог доступных мест Москвы">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
+        <div>
+          <span class="inline-block text-xs font-extrabold uppercase tracking-wider text-[#6D28D9] mb-1">Полный каталог • 16 точек</span>
+          <h2 class="text-2xl sm:text-3xl font-black text-[#111827]">Места для отдыха и активностей</h2>
+        </div>
+        <p id="activeSeasonHint" class="text-sm font-semibold text-gray-600">
+          Режим просмотра: <span class="text-[#111827] font-extrabold">Все сезоны (Зима + Лето)</span>
+        </p>
+      </div>
+
+      <!-- Контейнер карточек -->
+      <div id="placesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Карточки рендерятся динамически -->
+      </div>
+
+      <!-- Сообщение при пустом поиске -->
+      <div id="emptyState" class="hidden text-center py-14 px-4 bg-gray-50 border-2 border-dashed border-gray-300 rounded-3xl">
+        <div class="text-4xl mb-3">🔍</div>
+        <h3 class="text-xl font-black text-[#111827] mb-1">По вашему запросу локаций не найдено</h3>
+        <p class="text-sm text-gray-600 mb-4">Попробуйте изменить округ, выбрать другой бюджет или сбросить поисковый запрос.</p>
+        <button type="button" id="emptyResetBtn"
+                class="btn-brutal px-5 py-2.5 rounded-xl border-2 border-[#111827] bg-[#6D28D9] text-white font-bold text-sm shadow-brutalSm">
+          Показать все 16 мест
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== ДЕКОРАТИВНЫЙ НИЖНИЙ БЛОК ==================== -->
+  <footer class="mt-16 bg-[#111827] text-white">
+    <div class="w-full overflow-hidden leading-none bg-white">
+      <svg viewBox="0 0 1440 60" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-8 sm:h-12" preserveAspectRatio="none">
+        <path d="M0 20C360 70 720 -15 1080 30C1260 52 1380 25 1440 15V60H0V20Z" fill="#111827" />
+      </svg>
+    </div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-[#FF5A36] text-white font-black text-sm border border-white/20">МСК</span>
+        <div>
+          <div class="font-extrabold text-base">Карта доступных мест в Москве</div>
+          <div class="text-xs text-gray-400">Путеводитель по всесезонному отдыху для подростков 14–17 лет • Бюджет до 1 000 ₽</div>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 text-xs font-mono text-gray-300">
+        <span class="px-2.5 py-1 rounded-lg bg-white/10">ЦАО</span>
+        <span class="px-2.5 py-1 rounded-lg bg-white/10">ЮАО</span>
+        <span class="px-2.5 py-1 rounded-lg bg-white/10">ЮЗАО</span>
+        <span class="px-2.5 py-1 rounded-lg bg-white/10">ЮВАО</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== ЛОГИКА И ДАННЫЕ (16 ЛОКАЦИЙ) ==================== -->
+  <script>
+    const PLACES = [
+      // === ЦАО ===
+      {
+        id: 1,
+        district: 'ЦАО',
+        districtFull: 'Центральный АО',
+        name: 'Парк «Зарядье»',
+        address: 'ул. Варварка, 6, стр. 1',
+        distanceKm: 0.4,
+        winterText: 'Парящий мост над Москвой-рекой (0 ₽), Ледяная пещера и медиакомплекс «Полёт» (400–550 ₽).',
+        winterPriceLabel: '0–550 ₽',
+        winterMaxPrice: 550,
+        winterFree: true,
+        summerText: '4 цветущие климатические зоны (степь, луг, северный ландшафт), смотровая площадка и амфитеатр (0 ₽).',
+        summerPriceLabel: '0 ₽',
+        summerMaxPrice: 0,
+        summerFree: true,
+        yandexUrl: 'https://yandex.ru/maps/?text=Парк%20Зарядье%20Москва%20Варварка%206',
+        angleDeg: 115 // чуть юго-восточнее Кремля
+      },
+      {
+        id: 2,
+        district: 'ЦАО',
+        districtFull: 'Центральный АО',
+        name: 'Сад «Эрмитаж»',
+        address: 'ул. Каретный Ряд, 3',
+        distanceKm: 2.3,
+        winterText: 'Камерный каток с искусственным и натуральным льдом в историческом центре (350–500 ₽).',
+        winterPriceLabel: '350–500 ₽',
+        winterMaxPrice: 500,
+        winterFree: false,
+        summerText: 'Цветущий сиреневый сад, открытые лектории, летние кинопоказы и столы для пинг-понга (0 ₽).',
+        summerPriceLabel: '0 ₽',
+        summerMaxPrice: 0,
+        summerFree: true,
+        yandexUrl: 'https://yandex.ru/maps/?text=Сад%20Эрмитаж%20Москва%20Каретный%20Ряд%203',
+        angleDeg: -85 // севернее Кремля
+      },
+      {
+        id: 3,
+        district: 'ЦАО',
+        districtFull: 'Центральный АО',
+        name: 'Парк Горького и Нескучный сад',
+        address: 'ул. Крымский Вал, 9',
+        distanceKm: 2.8,
+        winterText: 'Стрит-арт каток (400–650 ₽) и прогулки по заснеженным аллеям Нескучного сада (0 ₽).',
+        winterPriceLabel: '0–650 ₽',
+        winterMaxPrice: 650,
+        winterFree: true,
+        summerText: 'Цветущие розарии, современный скейт-парк, Пушкинская набережная и воркаут-зоны (0 ₽).',
+        summerPriceLabel: '0 ₽',
+        summerMaxPrice: 0,
+        summerFree: true,
+        yandexUrl: 'https://yandex.ru/maps/?text=Парк%20Горького%20Москва%20Крымский%20Вал%209',
+        angleDeg: 132 // юго-западнее Кремля
+      },
+      {
+        id: 4,
+        district: 'ЦАО',
+        districtFull: 'Центральный АО',
+        name: 'Сад им. Н. Э. Баумана',
+        address: 'ул. Старая Басманная, 15А',
+        distanceKm: 3.9,
+        winterText: 'Каток с искусственным льдом, вечерней подсветкой и тёплым шатром (350–450 ₽).',
+        winterPriceLabel: '350–450 ₽',
+        winterMaxPrice: 450,
+        winterFree: false,
+        summerText: 'Исторический грот «Бельведер», цветущие клумбы, воркаут-площадки и танцы на эстраде (0 ₽).',
+        summerPriceLabel: '0 ₽',
+        summerMaxPrice: 0,
+        summerFree: true,
+        yandexUrl: 'https://yandex.ru/maps/?text=Сад%20имени%20Баумана%20Москва%20Старая%20Басманная%2015А',
+        angleDeg: -22 // северо-восток от Кремля
+      },
+
+      // === ЮАО ===
+      {
+        id: 5,
+        district: 'ЮАО',
+        districtFull: 'Южный АО',
+        name: 'Парк «Тюфелева роща»',
+        address: 'ул. Архитектора Леонидова',
+        distanceKm: 5.4,
+        winterText: 'Прогулочная пергола длиной 1,3 км с подсветкой и всесезонные спортплощадки (0 ₽).',
+        winterPriceLabel: '0 ₽',
+        winterMaxPrice: 0,
+        winterFree: true,
+        summerText: 'Пруд с чистой водой и деревянными настилами, цветники, стритбол и скейт-зона (0 ₽).',
+        summerPriceLabel: '0 ₽',
+        summerMaxPrice: 0,
+        summerFree: true,
+        yandexUrl: 'https://yandex.ru/maps/?text=Парк%20Тюфелева%20роща%20Москва',
+        angleDeg: 88 // строго юг
+      },
+      {
+        id: 6,
+        district: 'ЮАО',
+        districtFull: 'Южный АО',
+        name: 'Музей-заповедник «Коломенское»',
+        address: 'пр-т Андропова, 39',
+        distanceKm: 10.2,
+        winterText: 'Тюбинг со склонов (0–400 ₽), экскурсия во Дворец царя Алексея Михайловича (350 ₽).',
+        winterPriceLabel: '0–400 ₽',
+        winterMaxPrice: 400,
+        winterFree: true,
+        summerText: 'Цветущие яблоневые сады, панорамные велодорожки вдоль Москвы-реки и набережная (0 ₽).',
+        summerPriceLabel: '0 ₽',
+        summerMaxPrice: 0,
+        summerFree: true,
+        yandexUrl: 'https://yandex.ru/maps/?text=Музей-заповедник%20Коломенское%20Москва',
+        angleDeg: 78 // юг / юго-восток
+      },
+      {
+        id: 7,
+        district: 'ЮАО',
+        districtFull: 'Южный АО',
+        name: 'Парк «Борисовские пруды»',
+        address: 'ул. Борисовские Пруды',
+        distanceKm: 15.8,
+        winterText: 'Освещённые лыжные трассы вдоль берега и снежные горки для катания (0 ₽).',
+        winterPriceLabel: '0 ₽',
+        winterMaxPrice: 0,
+        winterFree: true,
+        summerText: 'Вело- и беговая набережная, площадки для пляжного волейбола и цветущие аллеи (0 ₽).',
+        summerPriceLabel: '0 ₽',
+        summerMaxPrice: 0,
+        summerFree: true,
+        yandexUrl: 'https://yandex.ru/maps/?text=Парк%20Борисовские%20пруды%20Москва',
+        angleDeg: 76
+      },
+      {
+        id: 8,
+        district: 'ЮАО',
+        districtFull: 'Южный АО',
+        name: 'Музей-заповедник «Царицыно»',
+        address: 'ул. Дольская, 1',
+        distanceKm: 16.5,
+        winterText: 'Тюбинговая горка (350–450 ₽), лыжня и тропические оранжереи (350–500 ₽).',
+        winterPriceLabel: '350–500 ₽',
+        winterMaxPrice: 500,
+        winterFree: false,
+        summerText: 'Цветущие пейзажные парки, светомузыкальный фонтан (0 ₽) и лодочная станция (от 225 ₽/чел.).',
+        summerPriceLabel: '0–225 ₽',
+        summerMaxPrice: 225,
+        summerFree: true,
+        yandexUrl: 'https://yandex.ru/maps/?text=Музей-заповедник%20Царицыно%20Москва',
+        angleDeg: 93
+      },
+
+      // === ЮЗАО ===
+      {
+        id: 9,
+        district: 'ЮЗАО',
+        districtFull: 'Юго-Западный АО',
+        name: 'Воробьёвы горы',
+        address: 'ул. Косыгина, 28',
+        distanceKm: 6.2,
+        winterText: 'Панорамная смотровая площадка (0 ₽) и поездка на канатной дороге в будни (350–500 ₽).',
+        winterPriceLabel: '0–500 ₽',
+        winterMaxPrice: 500,
+        winterFree: true,
+        summerText: 'Цветущие экотропы заказника, широкая набережная для лонгборда и велосипеда (0 ₽).',
+        summerPriceLabel: '0 ₽',
+        summerMaxPrice: 0,
+        summerFree: true,
+        yandexUrl: 'https://yandex.ru/maps/?text=Смотровая%20площадка%20Воробьевы%20горы%20Москва',
+        angleDeg: 138
+      },
+      {
+        id: 10,
+        district: 'ЮЗАО',
+        districtFull: 'Юго-Западный АО',
+        name: 'Воронцовский парк',
+        address: 'Воронцовский парк, 3',
+        distanceKm: 10.8,
+        winterText: 'Каток «Усадебный» с искусственным льдом (300–450 ₽) и ледяная горка у прудов.',
+        winterPriceLabel: '300–450 ₽',
+        winterMaxPrice: 450,
+        winterFree: false,
+        summerText: 'Цветущий Итальянский сад, розарий, шахматные беседки и настольный теннис (0 ₽).',
+        summerPriceLabel: '0 ₽',
+        summerMaxPrice: 0,
+        summerFree: true,
+        yandexUrl: 'https://yandex.ru/maps/?text=Воронцовский%20парк%203%20Москва',
+        angleDeg: 130
+      },
+      {
+        id: 11,
+        district: 'ЮЗАО',
+        districtFull: 'Юго-Западный АО',
+        name: 'Битцевский лес',
+        address: 'Новоясеневский тупик, 1',
+        distanceKm: 15.2,
+        winterText: 'Подготовленные лыжные трассы 3–15 км (0 ₽ со своими лыжами, прокат от 450 ₽).',
+        winterPriceLabel: '0–450 ₽',
+        winterMaxPrice: 450,
+        winterFree: true,
+        summerText: 'Цветущие лесные поляны, грунтовый памп-трек и веломаршруты по лесопарку (0 ₽).',
+        summerPriceLabel: '0 ₽',
+        summerMaxPrice: 0,
+        summerFree: true,
+        yandexUrl: 'https://yandex.ru/maps/?text=Битцевский%20лес%20Новоясеневский%20тупик%201%20Москва',
+        angleDeg: 116
+      },
+      {
+        id: 12,
+        district: 'ЮЗАО',
+        districtFull: 'Юго-Западный АО',
+        name: 'Ландшафтный заказник «Тёплый Стан»',
+        address: 'ул. Академика Виноградова, 12',
+        distanceKm: 16.9,
+        winterText: 'Освещённая лыжня в лесу и зимний воркаут-городок у пруда (0 ₽).',
+        winterPriceLabel: '0 ₽',
+        winterMaxPrice: 0,
+        winterFree: true,
+        summerText: 'Цветущие луга, стритбольные площадки (0 ₽) и прокат лодок на пруду (500–700 ₽/час).',
+        summerPriceLabel: '0–700 ₽',
+        summerMaxPrice: 700,
+        summerFree: true,
+        yandexUrl: 'https://yandex.ru/maps/?text=Зона%20отдыха%20Тропарево%20Москва',
+        angleDeg: 136
+      },
+
+      // === ЮВАО ===
+      {
+        id: 13,
+        district: 'ЮВАО',
+        districtFull: 'Юго-Восточный АО',
+        name: 'Парк «Лефортово»',
+        address: 'ул. Красноказарменная, 3',
+        distanceKm: 4.8,
+        winterText: 'Заснеженные липовые аллеи, грот Растрелли и прогулки вокруг каскада прудов (0 ₽).',
+        winterPriceLabel: '0 ₽',
+        winterMaxPrice: 0,
+        winterFree: true,
+        summerText: 'Цветущие парковые боскеты, исторические пруды с мостиками и волейбольные площадки (0 ₽).',
+        summerPriceLabel: '0 ₽',
+        summerMaxPrice: 0,
+        summerFree: true,
+        yandexUrl: 'https://yandex.ru/maps/?text=Парк%20Лефортово%20Москва%20Красноказарменная%203',
+        angleDeg: 12
+      },
+      {
+        id: 14,
+        district: 'ЮВАО',
+        districtFull: 'Юго-Восточный АО',
+        name: 'Парк «Печатники»',
+        address: 'ул. Гурьянова, 31',
+        distanceKm: 10.6,
+        winterText: 'Зимняя набережная Москвы-реки и снежные тюбинговые горки для свободного катания (0 ₽).',
+        winterPriceLabel: '0 ₽',
+        winterMaxPrice: 0,
+        winterFree: true,
+        summerText: 'Крупный бетонный скейт-парк, асфальтовый памп-трек и цветущие перголы на набережной (0 ₽).',
+        summerPriceLabel: '0 ₽',
+        summerMaxPrice: 0,
+        summerFree: true,
+        yandexUrl: 'https://yandex.ru/maps/?text=Парк%20Печатники%20Москва%20Гурьянова%2031',
+        angleDeg: 52
+      },
+      {
+        id: 15,
+        district: 'ЮВАО',
+        districtFull: 'Юго-Восточный АО',
+        name: 'Музей-заповедник «Кузьминки»',
+        address: 'ул. Кузьминский Парк, 1',
+        distanceKm: 13.4,
+        winterText: 'Каток с искусственным льдом (300–450 ₽) и прогулки по заснеженной усадьбе Голицыных (350 ₽).',
+        winterPriceLabel: '300–450 ₽',
+        winterMaxPrice: 450,
+        winterFree: false,
+        summerText: 'Цветущий сирингарий, скейт-парк (0 ₽) и высотный верёвочный парк (500–750 ₽).',
+        summerPriceLabel: '0–750 ₽',
+        summerMaxPrice: 750,
+        summerFree: true,
+        yandexUrl: 'https://yandex.ru/maps/?text=Парк%20Кузьминки%20Москва%20Кузьминский%20парк%201',
+        angleDeg: 38
+      },
+      {
+        id: 16,
+        district: 'ЮВАО',
+        districtFull: 'Юго-Восточный АО',
+        name: 'Парк им. 850-летия Москвы',
+        address: 'ул. Поречная, 10',
+        distanceKm: 14.7,
+        winterText: 'Освещённая лыжная трасса 5 км вдоль реки (0 ₽) и каток с искусственным льдом (350 ₽).',
+        winterPriceLabel: '0–350 ₽',
+        winterMaxPrice: 350,
+        winterFree: true,
+        summerText: 'Профессиональный памп-трек, стритбол, велодорожки и цветущая набережная в Марьино (0 ₽).',
+        summerPriceLabel: '0 ₽',
+        summerMaxPrice: 0,
+        summerFree: true,
+        yandexUrl: 'https://yandex.ru/maps/?text=Парк%20850-летия%20Москвы%20Поречная%2010%20Москва',
+        angleDeg: 58
+      }
+    ];
+
+    // Цвета бейджей по округам в палитре !стиль2
+    const DISTRICT_STYLES = {
+      'ЦАО': { bg: 'bg-[#6D28D9]', text: 'text-white', hex: '#6D28D9' },
+      'ЮАО': { bg: 'bg-[#FF5A36]', text: 'text-white', hex: '#FF5A36' },
+      'ЮЗАО': { bg: 'bg-[#0D9488]', text: 'text-white', hex: '#0D9488' },
+      'ЮВАО': { bg: 'bg-[#111827]', text: 'text-white', hex: '#111827' }
+    };
+
+    // Состояние фильтров
+    let state = {
+      season: 'all',      // 'all' | 'winter' | 'summer'
+      district: 'all',    // 'all' | 'ЦАО' | 'ЮАО' | 'ЮЗАО' | 'ЮВАО'
+      price: 'all',       // 'all' | 'free' | 'under500'
+      sort: 'default',    // 'default' | 'distance' | 'freeFirst'
+      search: '',
+      selectedRadarId: 1
+    };
+
+    // Элементы DOM
+    const placesGrid = document.getElementById('placesGrid');
+    const emptyState = document.getElementById('emptyState');
+    const resultsCount = document.getElementById('resultsCount');
+    const activeSeasonHint = document.getElementById('activeSeasonHint');
+    const radarMarkersLayer = document.getElementById('radarMarkersLayer');
+    const radarPreviewCard = document.getElementById('radarPreviewCard');
+
+    // Проверка соответствия локации фильтру цены с учётом выбранного сезона
+    function matchesPriceFilter(place) {
+      if (state.price === 'all') return true;
+      if (state.price === 'free') {
+        if (state.season === 'winter') return place.winterFree;
+        if (state.season === 'summer') return place.summerFree;
+        return place.winterFree || place.summerFree;
+      }
+      if (state.price === 'under500') {
+        if (state.season === 'winter') return place.winterMaxPrice <= 500;
+        if (state.season === 'summer') return place.summerMaxPrice <= 500;
+        return Math.min(place.winterMaxPrice, place.summerMaxPrice) <= 500;
+      }
+      return true;
+    }
+
+    // Получить минимальную цену для сортировки
+    function getEffectiveMinPrice(place) {
+      if (state.season === 'winter') return place.winterFree ? 0 : place.winterMaxPrice;
+      if (state.season === 'summer') return place.summerFree ? 0 : place.summerMaxPrice;
+      return (place.winterFree || place.summerFree) ? 0 : Math.min(place.winterMaxPrice, place.summerMaxPrice);
+    }
+
+    // Фильтрация и сортировка массива локаций
+    function getFilteredPlaces() {
+      const q = state.search.trim().toLowerCase();
+
+      let filtered = PLACES.filter(place => {
+        if (state.district !== 'all' && place.district !== state.district) return false;
+        if (!matchesPriceFilter(place)) return false;
+
+        if (q) {
+          const haystack = [
+            place.name,
+            place.address,
+            place.district,
+            place.districtFull,
+            place.winterText,
+            place.summerText
+          ].join(' ').toLowerCase();
+          if (!haystack.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (state.sort === 'distance') {
+        filtered.sort((a, b) => a.distanceKm - b.distanceKm);
+      } else if (state.sort === 'freeFirst') {
+        filtered.sort((a, b) => getEffectiveMinPrice(a) - getEffectiveMinPrice(b) || a.distanceKm - b.distanceKm);
+      }
+
+      return filtered;
+    }
+
+    // Форматирование расстояния с запятой
+    function formatDist(km) {
+      return km.toFixed(1).replace('.', ',') + ' км от Кремля';
+    }
+
+    // Отрисовка карточки превью на радиальной схеме
+    function renderRadarPreview(placeId) {
+      const place = PLACES.find(p => p.id === placeId) || PLACES[0];
+      const dStyle = DISTRICT_STYLES[place.district];
+
+      radarPreviewCard.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <span class="px-3 py-1 rounded-lg text-xs font-extrabold ${dStyle.bg} ${dStyle.text}">
+            ${place.district} • ${place.districtFull}
+          </span>
+          <span class="font-mono text-xs font-bold px-3 py-1 rounded-lg bg-white border-2 border-[#111827] text-[#111827]">
+            📍 ${formatDist(place.distanceKm)}
+          </span>
+        </div>
+        <h3 class="text-xl sm:text-2xl font-black text-[#111827] mb-1">${place.name}</h3>
+        <p class="text-xs sm:text-sm font-semibold text-gray-600 mb-4">${place.address}</p>
+
+        <div class="space-y-2.5 mb-5">
+          <div class="p-3 rounded-xl bg-white border-2 border-[#6D28D9]/30">
+            <div class="flex items-center justify-between text-xs font-extrabold text-[#6D28D9] mb-1">
+              <span>❄️ ЗИМОЙ</span>
+              <span class="font-mono bg-purple-100 px-2 py-0.5 rounded">${place.winterPriceLabel}</span>
+            </div>
+            <p class="text-xs sm:text-sm text-gray-800 leading-snug">${place.winterText}</p>
+          </div>
+
+          <div class="p-3 rounded-xl bg-white border-2 border-[#0D9488]/30">
+            <div class="flex items-center justify-between text-xs font-extrabold text-[#0D9488] mb-1">
+              <span>☀️ ЛЕТОМ</span>
+              <span class="font-mono bg-teal-100 px-2 py-0.5 rounded">${place.summerPriceLabel}</span>
+            </div>
+            <p class="text-xs sm:text-sm text-gray-800 leading-snug">${place.summerText}</p>
+          </div>
+        </div>
+
+        <a href="${place.yandexUrl}" target="_blank" rel="noopener noreferrer"
+           class="btn-brutal w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl border-2 border-[#111827] bg-[#FF5A36] text-white font-extrabold text-sm shadow-brutalSm hover:bg-[#e64825]">
+          <span>Открыть в Яндекс Картах</span>
+          <span>↗</span>
+        </a>
+      `;
+    }
+
+    // Отрисовка маркеров на SVG-радаре
+    function renderRadarMarkers(filteredIds) {
+      const cx = 250;
+      const cy = 120;
+      const scale = 16; // 1 км = 16 px
+      let svgHtml = '';
+
+      PLACES.forEach(place => {
+        const rad = (place.angleDeg * Math.PI) / 180;
+        const r = Math.min(place.distanceKm * scale, 275);
+        const x = cx + r * Math.cos(rad);
+        const y = cy + r * Math.sin(rad);
+        const color = DISTRICT_STYLES[place.district].hex;
+        const isActive = filteredIds.has(place.id);
+        const isSelected = state.selectedRadarId === place.id;
+        const opacity = isActive ? '1' : '0.22';
+
+        svgHtml += `
+          <g class="cursor-pointer radar-point" data-id="${place.id}" style="opacity: ${opacity}; transition: opacity 0.2s;">
+            ${isSelected ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="12" fill="${color}" class="marker-pulse" />` : ''}
+            <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${isSelected ? 10 : 7.5}"
+                    fill="${color}" stroke="#111827" stroke-width="${isSelected ? 2.5 : 1.8}" />
+            <text x="${x.toFixed(1)}" y="${(y + 3.5).toFixed(1)}" text-anchor="middle"
+                  fill="#FFFFFF" font-size="8.5" font-weight="800" font-family="JetBrains Mono, monospace">
+              ${place.id}
+            </text>
+          </g>
+        `;
+      });
+
+      radarMarkersLayer.innerHTML = svgHtml;
+
+      // Обработчики клика по точкам на схеме
+      document.querySelectorAll('.radar-point').forEach(el => {
+        el.addEventListener('click', () => {
+          const id = Number(el.getAttribute('data-id'));
+          state.selectedRadarId = id;
+          renderRadarPreview(id);
+          renderRadarMarkers(filteredIds);
+        });
+      });
+    }
+
+    // Отрисовка сетки карточек
+    function renderCards() {
+      const filtered = getFilteredPlaces();
+      const filteredIds = new Set(filtered.map(p => p.id));
+
+      resultsCount.textContent = `Показано: ${filtered.length} из ${PLACES.length}`;
+
+      if (state.season === 'all') {
+        activeSeasonHint.innerHTML = 'Режим просмотра: <span class="text-[#111827] font-extrabold">Все сезоны (Зима + Лето)</span>';
+      } else if (state.season === 'winter') {
+        activeSeasonHint.innerHTML = 'Режим просмотра: <span class="text-[#6D28D9] font-extrabold">❄️ Акцент на зимние активности</span>';
+      } else {
+        activeSeasonHint.innerHTML = 'Режим просмотра: <span class="text-[#0D9488] font-extrabold">☀️ Акцент на летние активности</span>';
+      }
+
+      if (filtered.length === 0) {
+        placesGrid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        renderRadarMarkers(filteredIds);
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+
+      placesGrid.innerHTML = filtered.map(place => {
+        const dStyle = DISTRICT_STYLES[place.district];
+        const winterHighlight = state.season === 'winter'
+          ? 'bg-purple-50 border-2 border-[#6D28D9] ring-2 ring-[#6D28D9]/20'
+          : state.season === 'summer'
+            ? 'bg-gray-50 border border-gray-200 opacity-75'
+            : 'bg-purple-50/70 border-2 border-[#6D28D9]/30';
+
+        const summerHighlight = state.season === 'summer'
+          ? 'bg-teal-50 border-2 border-[#0D9488] ring-2 ring-[#0D9488]/20'
+          : state.season === 'winter'
+            ? 'bg-gray-50 border border-gray-200 opacity-75'
+            : 'bg-teal-50/70 border-2 border-[#0D9488]/30';
+
+        return `
+          <article class="place-card flex flex-col justify-between bg-white border-2 border-[#111827] rounded-3xl p-5 sm:p-6 shadow-brutal">
+            <div>
+              <!-- Верхняя строка: Округ + Номер + Расстояние от Кремля -->
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+                <div class="flex items-center gap-2">
+                  <span class="font-mono text-xs font-black px-2.5 py-1 rounded-lg border-2 border-[#111827] bg-yellow-300 text-[#111827]">
+                    #${String(place.id).padStart(2, '0')}
+                  </span>
+                  <span class="px-3 py-1 rounded-lg text-xs font-extrabold tracking-wide ${dStyle.bg} ${dStyle.text}">
+                    ${place.district}
+                  </span>
+                </div>
+                <span class="font-mono text-xs font-bold px-3 py-1 rounded-xl bg-gray-100 border border-[#111827] text-[#111827]">
+                  📍 ${formatDist(place.distanceKm)}
+                </span>
+              </div>
+
+              <!-- Название и адрес -->
+              <h3 class="text-xl sm:text-2xl font-black text-[#111827] leading-snug mb-1">
+                ${place.name}
+              </h3>
+              <p class="text-xs sm:text-sm font-semibold text-gray-500 mb-4">
+                ${place.address}
+              </p>
+
+              <!-- Блоки Зима и Лето -->
+              <div class="space-y-3 mb-5">
+                <div class="p-3.5 rounded-2xl transition-all ${winterHighlight}">
+                  <div class="flex items-center justify-between gap-2 mb-1">
+                    <span class="text-xs font-black uppercase tracking-wider text-[#6D28D9]">❄️ Зимой</span>
+                    <span class="font-mono text-xs font-extrabold px-2.5 py-0.5 rounded-lg bg-white border border-[#6D28D9] text-[#6D28D9]">
+                      ${place.winterPriceLabel}
+                    </span>
+                  </div>
+                  <p class="text-sm text-[#111827] leading-relaxed font-medium">
+                    ${place.winterText}
+                  </p>
+                </div>
+
+                <div class="p-3.5 rounded-2xl transition-all ${summerHighlight}">
+                  <div class="flex items-center justify-between gap-2 mb-1">
+                    <span class="text-xs font-black uppercase tracking-wider text-[#0D9488]">☀️ Летом</span>
+                    <span class="font-mono text-xs font-extrabold px-2.5 py-0.5 rounded-lg bg-white border border-[#0D9488] text-[#0D9488]">
+                      ${place.summerPriceLabel}
+                    </span>
+                  </div>
+                  <p class="text-sm text-[#111827] leading-relaxed font-medium">
+                    ${place.summerText}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Нижняя панель с кнопкой Яндекс Карт -->
+            <div class="pt-3 border-t-2 border-gray-100 flex items-center justify-between gap-3">
+              <button type="button" data-focus-id="${place.id}"
+                      class="focus-radar-btn text-xs font-extrabold text-[#6D28D9] hover:underline">
+                Показать на схеме ↑
+              </button>
+              <a href="${place.yandexUrl}" target="_blank" rel="noopener noreferrer"
+                 class="btn-brutal inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border-2 border-[#111827] bg-[#FF5A36] text-white font-extrabold text-xs sm:text-sm shadow-brutalSm hover:bg-[#e64825]">
+                <span>Открыть в Яндекс Картах</span>
+                <span>↗</span>
+              </a>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      // Привязка кнопок «Показать на схеме»
+      document.querySelectorAll('.focus-radar-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = Number(btn.getAttribute('data-focus-id'));
+          state.selectedRadarId = id;
+          renderRadarPreview(id);
+          renderRadarMarkers(filteredIds);
+          document.getElementById('radarMap').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+      });
+
+      renderRadarMarkers(filteredIds);
+    }
+
+    // Обновление визуального состояния кнопок сезона
+    function updateSeasonButtons() {
+      document.querySelectorAll('.season-btn').forEach(btn => {
+        const val = btn.getAttribute('data-season');
+        btn.className = 'season-btn btn-brutal flex items-center justify-center gap-2 px-4 py-3 rounded-2xl border-2 border-[#111827] font-extrabold text-sm sm:text-base';
+        if (val === state.season) {
+          if (val === 'winter') {
+            btn.classList.add('bg-[#6D28D9]', 'text-white', 'shadow-brutalSm');
+          } else if (val === 'summer') {
+            btn.classList.add('bg-[#0D9488]', 'text-white', 'shadow-brutalSm');
+          } else {
+            btn.classList.add('bg-[#111827]', 'text-white', 'shadow-brutalSm');
+          }
+        } else {
+          btn.classList.add('bg-white', 'text-[#111827]', 'hover:bg-gray-50');
+        }
+      });
+    }
+
+    // Обновление визуального состояния кнопок округов
+    function updateDistrictButtons() {
+      document.querySelectorAll('.district-btn').forEach(btn => {
+        const val = btn.getAttribute('data-district');
+        btn.className = 'district-btn btn-brutal px-4 py-2 rounded-xl border-2 border-[#111827] font-bold text-sm';
+        if (val === state.district) {
+          const activeBg = val === 'all' ? 'bg-[#6D28D9]' : DISTRICT_STYLES[val].bg;
+          btn.classList.add(activeBg, 'text-white', 'shadow-brutalSm');
+        } else {
+          btn.classList.add('bg-white', 'text-[#111827]', 'hover:bg-gray-50');
+        }
+      });
+    }
+
+    // Сброс всех фильтров
+    function resetFilters() {
+      state.season = 'all';
+      state.district = 'all';
+      state.price = 'all';
+      state.sort = 'default';
+      state.search = '';
+
+      document.getElementById('priceFilter').value = 'all';
+      document.getElementById('sortSelect').value = 'default';
+      document.getElementById('searchInput').value = '';
+
+      updateSeasonButtons();
+      updateDistrictButtons();
+      renderCards();
+    }
+
+    // Слушатели событий
+    document.querySelectorAll('.season-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.season = btn.getAttribute('data-season');
+        updateSeasonButtons();
+        renderCards();
+      });
+    });
+
+    document.querySelectorAll('.district-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.district = btn.getAttribute('data-district');
+        updateDistrictButtons();
+        renderCards();
+      });
+    });
+
+    document.getElementById('priceFilter').addEventListener('change', e => {
+      state.price = e.target.value;
+      renderCards();
+    });
+
+    document.getElementById('sortSelect').addEventListener('change', e => {
+      state.sort = e.target.value;
+      renderCards();
+    });
+
+    document.getElementById('searchInput').addEventListener('input', e => {
+      state.search = e.target.value;
+      renderCards();
+    });
+
+    document.querySelectorAll('.quick-tag').forEach(tagBtn => {
+      tagBtn.addEventListener('click', () => {
+        const tag = tagBtn.getAttribute('data-tag');
+        const input = document.getElementById('searchInput');
+        input.value = tag;
+        state.search = tag;
+        renderCards();
+      });
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', resetFilters);
+    document.getElementById('emptyResetBtn').addEventListener('click', resetFilters);
+
+    // Инициализация при загрузке
+    renderRadarPreview(state.selectedRadarId);
+    renderCards();
+  </script>
+</body>
+</html>
